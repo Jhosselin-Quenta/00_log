@@ -1,0 +1,116 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+// Clase Base Abstracta
+class Figura {
+protected:
+    string nombre;
+public:
+    Figura(string _nombre) : nombre(_nombre) {}
+    virtual ~Figura() {} // Destructor virtual indispensable para polimorfismo
+
+    // Métodos virtuales puros
+    virtual double calcularArea() const = 0;
+    virtual void dibujar() const = 0;
+    virtual void identificar() const = 0;
+};
+
+// Clase Derivada 1: Triángulo Rectángulo
+class TrianguloRectangulo : public Figura {
+private:
+    double base;
+    double altura;
+public:
+    TrianguloRectangulo(double _base, double _altura) 
+        : Figura("Triangulo Rectangulo"), base(_base), altura(_altura) {}
+
+    double calcularArea() const override {
+        return (base * altura) / 2.0;
+    }
+
+    void dibujar() const override {
+        cout << "Dibujando Triangulo Rectangulo:\n";
+        int filas = static_cast<int>(altura);
+        for (int i = 1; i <= filas; ++i) {
+            for (int j = 1; j <= i; ++j) {
+                cout << "* ";
+            }
+            cout << "\n";
+        }
+    }
+
+    void identificar() const override {
+        cout << "Soy un " << nombre << " (Base: " << base << ", Altura: " << altura << ")\n";
+    }
+};
+
+// Clase Derivada 2: Rombo
+class Rombo : public Figura {
+private:
+    double diagonalMayor; // Límite mayor
+    double diagonalMenor; // Límite menor
+public:
+    Rombo(double _dMayor, double _dMenor) 
+        : Figura("Rombo"), diagonalMayor(_dMayor), diagonalMenor(_dMenor) {}
+
+    double calcularArea() const override {
+        return (diagonalMayor * diagonalMenor) / 2.0;
+    }
+
+    void dibujar() const override {
+        cout << "Dibujando Rombo (aproximado en consola):\n";
+        int n = static_cast<int>(diagonalMayor) / 2;
+        if (n < 1) n = 2; // Tamaño mínimo visual
+        
+        // Parte superior
+        for (int i = 1; i <= n; i++) {
+            for (int j = i; j < n; j++) cout << " ";
+            for (int j = 1; j <= (2 * i - 1); j++) cout << "*";
+            cout << "\n";
+        }
+        // Parte inferior
+        for (int i = n - 1; i >= 1; i--) {
+            for (int j = n; j > i; j--) cout << " ";
+            for (int j = 1; j <= (2 * i - 1); j++) cout << "*";
+            cout << "\n";
+        }
+    }
+
+    void identificar() const override {
+        cout << "Soy un " << nombre << " (Diagonal Mayor: " << diagonalMayor 
+             << ", Diagonal Menor: " << diagonalMenor << ")\n";
+    }
+};
+
+int main() {
+    vector<Figura*> figuras;
+    double b, h, dMay, dMen;
+
+    cout << "--- INGRESO DE TRIANGULO RECTANGULO ---\n";
+    cout << "Ingrese base: "; cin >> b;
+    cout << "Ingrese altura: "; cin >> h;
+    figuras.push_back(new TrianguloRectangulo(b, h));
+
+    cout << "\n--- INGRESO DE ROMBO ---\n";
+    cout << "Ingrese diagonal mayor (limite mayor): "; cin >> dMay;
+    cout << "Ingrese diagonal menor (limite menor): "; cin >> dMen;
+    figuras.push_back(new Rombo(dMay, dMen));
+
+    cout << "\n=== RESULTADOS POLIMORFICOS ===\n";
+    for (Figura* f : figuras) {
+        f->identificar();
+        cout << "Area: " << f->calcularArea() << "\n";
+        f->dibujar();
+        cout << "-------------------------------\n";
+    }
+
+    // Liberar memoria
+    for (Figura* f : figuras) {
+        delete f;
+    }
+
+    return 0;
+}
