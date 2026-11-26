@@ -1,0 +1,114 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+class Publicacion {
+protected:
+    string titulo;
+    string autor;
+    int anio;
+public:
+    Publicacion(string _titulo, string _autor, int _anio) 
+        : titulo(_titulo), autor(_autor), anio(_anio) {}
+    virtual ~Publicacion() {}
+
+    virtual void mostrarDatos() const {
+        cout << "Titulo: " << titulo << " | Autor: " << autor << " | Anio: " << anio;
+    }
+};
+
+class Libro : public Publicacion {
+private:
+    int numPaginas;
+    string editorial;
+public:
+    Libro(string _t, string _a, int _anio, int _pag, string _ed)
+        : Publicacion(_t, _a, _anio), numPaginas(_pag), editorial(_ed) {}
+
+    void mostrarDatos() const override {
+        cout << "[LIBRO] ";
+        Publicacion::mostrarDatos();
+        cout << " | Paginas: " << numPaginas << " | Editorial: " << editorial << "\n";
+    }
+};
+
+class Revista : public Publicacion {
+private:
+    int numeroEdicion;
+    string mes;
+public:
+    Revista(string _t, string _a, int _anio, int _num, string _mes)
+        : Publicacion(_t, _a, _anio), numeroEdicion(_num), mes(_mes) {}
+
+    void mostrarDatos() const override {
+        cout << "[REVISTA] ";
+        Publicacion::mostrarDatos();
+        cout << " | Edicion Nro: " << numeroEdicion << " | Mes: " << mes << "\n";
+    }
+};
+
+class ArticuloCientifico : public Publicacion {
+private:
+    string doi;
+    string areaInvestigacion;
+public:
+    ArticuloCientifico(string _t, string _a, int _anio, string _doi, string _area)
+        : Publicacion(_t, _a, _anio), doi(_doi), areaInvestigacion(_area) {}
+
+    void mostrarDatos() const override {
+        cout << "[ARTICULO CIENTIFICO] ";
+        Publicacion::mostrarDatos();
+        cout << " | DOI: " << doi << " | Area: " << areaInvestigacion << "\n";
+    }
+};
+
+int main() {
+    vector<Publicacion*> biblioteca;
+    string titulo, autor, extraStr1, extraStr2;
+    int anio, extraInt;
+
+    // 1. Solicitar datos para Libro
+    cout << "--- REGISTRAR LIBRO ---\n";
+    cout << "Titulo: "; getline(cin, titulo);
+    cout << "Autor: "; getline(cin, autor);
+    cout << "Anio: "; cin >> anio;
+    cout << "Numero de paginas: "; cin >> extraInt;
+    cin.ignore(); // Limpiar buffer
+    cout << "Editorial: "; getline(cin, extraStr1);
+    biblioteca.push_back(new Libro(titulo, autor, anio, extraInt, extraStr1));
+
+    // 2. Solicitar datos para Revista
+    cout << "\n--- REGISTRAR REVISTA ---\n";
+    cout << "Titulo: "; getline(cin, titulo);
+    cout << "Editor/Autor: "; getline(cin, autor);
+    cout << "Anio: "; cin >> anio;
+    cout << "Numero de edicion: "; cin >> extraInt;
+    cin.ignore();
+    cout << "Mes de publicacion: "; getline(cin, extraStr1);
+    biblioteca.push_back(new Revista(titulo, autor, anio, extraInt, extraStr1));
+
+    // 3. Solicitar datos para Articulo Cientifico
+    cout << "\n--- REGISTRAR ARTICULO CIENTIFICO ---\n";
+    cout << "Titulo: "; getline(cin, titulo);
+    cout << "Investigador principal: "; getline(cin, autor);
+    cout << "Anio: "; cin >> anio;
+    cin.ignore();
+    cout << "Codigo DOI: "; getline(cin, extraStr1);
+    cout << "Area de investigacion: "; getline(cin, extraStr2);
+    biblioteca.push_back(new ArticuloCientifico(titulo, autor, anio, extraStr1, extraStr2));
+
+    // Visualizar todo usando polimorfismo
+    cout << "\n=== CATALOGO DE PUBLICACIONES ===\n";
+    for (Publicacion* pub : biblioteca) {
+        pub->mostrarDatos();
+    }
+
+    // Liberar memoria
+    for (Publicacion* pub : biblioteca) {
+        delete pub;
+    }
+
+    return 0;
+}
