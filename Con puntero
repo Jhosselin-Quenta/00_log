@@ -1,0 +1,35 @@
+#include <iostream>
+#include <fstream>
+
+using namespace std;
+
+struct Producto {
+    int codigo;
+    char nombre[30];
+    double precio;
+};
+
+int main() {
+    ifstream archivo("inventario.dat", ios::binary);
+    if (!archivo) return 1;
+
+    // Mover el puntero de lectura al final del archivo
+    archivo.seekg(0, ios::end);
+    
+    // tellg() devuelve el tamaño total en bytes; dividimos entre el tamaño del struct
+    int totalRegistros = archivo.tellg() / sizeof(Producto);
+    cout << "Cantidad de productos guardados: " << totalRegistros << endl;
+
+    // Leer directamente el segundo registro (índice 1)
+    int indiceBuscado = 1;
+    if (indiceBuscado < totalRegistros) {
+        Producto encontrado;
+        archivo.seekg(indiceBuscado * sizeof(Producto), ios::beg);
+        archivo.read(reinterpret_cast<char*>(&encontrado), sizeof(Producto));
+        
+        cout << "Producto en posicion 2: " << encontrado.nombre << endl;
+    }
+
+    archivo.close();
+    return 0;
+}
